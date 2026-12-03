@@ -70,7 +70,6 @@ body.is-fixed-mode {
   font-family: var(--font-pixel);
   font-style: normal;
   color: var(--accent);
-  font-size: 0.6em;
   margin-left: 2px;
 }
 
@@ -78,8 +77,8 @@ body.is-fixed-mode {
   display: flex;
   justify-content: space-between;
   width: 100%;
-  font-size: 10px;
-  letter-spacing: 0.25em;
+  font-size: 12px;
+  letter-spacing: 0.22em;
   color: var(--ink-dim);
 }
 
@@ -235,7 +234,6 @@ html.archive-failsafe .archive-counter {
   font-family: var(--font-pixel);
   font-style: normal;
   color: var(--accent);
-  font-size: 0.68em;
   margin-left: 1px;
 }
 
@@ -326,7 +324,7 @@ html.archive-failsafe .archive-counter {
 }
 
 .mode-btn__label {
-  font-size: 8px;
+  font-size: 10px;
   letter-spacing: 0.14em;
   opacity: 0.55;
   transition: opacity 0.3s;
@@ -378,7 +376,7 @@ html.archive-failsafe .archive-counter {
   bottom: 2rem;
   left: var(--pad);
   z-index: 150;
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.2em;
   color: var(--ink-dim);
   opacity: 0;
@@ -464,7 +462,7 @@ html.archive-failsafe .archive-counter {
 
 .orbit-caption__meta {
   margin-top: 4px;
-  font-size: 9px;
+  font-size: 11px;
   letter-spacing: 0.18em;
   color: var(--ink-dim);
 }
@@ -602,7 +600,7 @@ html.archive-failsafe .archive-counter {
 }
 
 .gallery-item__num {
-  font-size: 9px;
+  font-size: 11px;
   letter-spacing: 0.22em;
   color: var(--accent);
 }
@@ -788,7 +786,7 @@ html.archive-failsafe .archive-counter {
 }
 
 .xlb__info {
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.12em;
   color: var(--ink-dim);
 }
@@ -941,7 +939,7 @@ html.archive-failsafe .archive-counter {
   }
 
   .mode-btn__label {
-    font-size: 7px;
+    font-size: 9px;
   }
 
   .xlb__stage {
