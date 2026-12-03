@@ -884,7 +884,7 @@ mm.add("(max-width: 900px)", () => {
 const PROJECTS = {
   "blends-website": {
     title: "Blends", kind: "Website — Campus Event Ecosystem", eyebrow: "Selected Work / 001", badge: null,
-    image: "images/work/blends-website.jpg",
+    image: "images/work/blends-website-wide.jpg?v=2",
     lead: "A comprehensive college event platform that connects students with exclusive experiences, clubs and communities — <span class='serif'>all in one place.</span>",
     stats: [["20+", "Colleges"], ["50+", "Partners"], ["10k+", "Students"], ["Web · App", "Ecosystem"]],
     caps: [
@@ -897,7 +897,7 @@ const PROJECTS = {
   },
   "traffic-ai": {
     title: "Traffic AI", kind: "Neural Traffic Command", eyebrow: "Selected Work / 002", badge: null,
-    image: "images/work/traffic-ai.jpg",
+    image: "images/work/traffic-ai-wide.jpg?v=2",
     lead: "An AI-powered traffic platform that predicts, monitors and optimizes urban mobility in real time. <span class='serif'>Built for Bangalore, designed for the future.</span>",
     stats: [["3.2M+", "Vehicles Tracked"], ["−24%", "Avg Wait Time"], ["132", "Interventions"], ["98.6%", "System Uptime"]],
     caps: [
@@ -910,7 +910,7 @@ const PROJECTS = {
   },
   "meteor-madness": {
     title: "Meteor Madness", kind: "Asteroid Impact Simulator", eyebrow: "NASA Space Apps 2025", badge: "Global Nominee",
-    image: "images/work/meteor-madness.jpg",
+    image: "images/work/meteor-madness-wide.jpg?v=2",
     lead: "A NASA-powered asteroid impact simulator built for the Space Apps Challenge 2025 — real-time NEO tracking and impact prediction from <span class='serif'>real NASA data.</span>",
     stats: [["2025", "Space Apps"], ["Global", "Nominee"], ["Real", "NASA Data"], ["3D", "Orbital Sim"]],
     caps: [
@@ -923,7 +923,7 @@ const PROJECTS = {
   },
   "blends-app": {
     title: "Blends App", kind: "Prototype — The Ultimate Campus Experience", eyebrow: "Selected Work / 004", badge: null,
-    image: "images/work/blends-app.jpg",
+    image: "images/work/blends-app-wide.jpg?v=2",
     lead: "A unified app for students to discover events, join clubs, access perks and manage digital passes — <span class='serif'>prototyped screen by screen.</span>",
     stats: [["Discover", "Events"], ["Join", "Clubs"], ["Access", "Perks"], ["Manage", "Passes"]],
     caps: [
