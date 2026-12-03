@@ -4,7 +4,7 @@
     {
       "name": "portfolio",
       "runtimeExecutable": "python3",
-      "runtimeArgs": ["-m", "http.server", "4173", "--directory", "/Users/dk/Code/dhrumil-portfolio"],
+      "runtimeArgs": ["-m", "http.server", "4173", "--directory", "."],
       "port": 4173
     }
   ]
