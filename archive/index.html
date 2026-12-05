@@ -28,23 +28,23 @@
   <link href="https://api.fontshare.com/v2/css?f[]=gambarino@400&display=swap" rel="stylesheet" />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/css/style.css?v=4" />
-  <link rel="stylesheet" href="/archive/css/archive.css?v=4" />
+  <link rel="stylesheet" href="/archive/css/archive.css?v=9" />
   <noscript><style>.archive-entrance { display: none; } .mode-selector, .archive-counter { opacity: 1 !important; transform: none !important; }</style></noscript>
 </head>
 <body>
 
   <!-- Entrance -->
-  <div class="archive-entrance" id="archiveEntrance">
-    <div class="archive-entrance__panel archive-entrance__panel--top"></div>
-    <div class="archive-entrance__panel archive-entrance__panel--bottom"></div>
-    <div class="archive-entrance__inner">
-      <div class="archive-entrance__title">Exhibition<span class="archive-entrance__dot">.</span></div>
-      <div class="archive-entrance__bar"><i id="entranceBar"></i></div>
-      <div class="archive-entrance__meta">
-        <span class="archive-entrance__label mono">LOADING ARCHIVE</span>
-        <span class="archive-entrance__count mono" id="entranceCount">00 / 60</span>
-      </div>
+  <!-- Entrance: a contact frame that flicks through the archive while it
+       loads, then opens to fill the screen (continues the homepage's
+       "enter exhibition" frame, so the hand-off is seamless) -->
+  <div class="archive-entrance" id="archiveEntrance" role="status" aria-label="Loading the exhibition">
+    <div class="ent-frame" id="entFrame"><img src="/images/archive/thumb/p001.jpg" alt="" /></div>
+    <div class="ent-row ent-row--top mono"><span>EXHIBITION</span><span id="entIdx">A·01</span></div>
+    <div class="ent-row ent-row--bottom mono">
+      <span>LOADING ARCHIVE</span>
+      <span id="entranceCount">00 / 60</span>
     </div>
+    <div class="ent-bar"><i id="entranceBar"></i></div>
   </div>
 
   <!-- Wipe (archive → home) -->
@@ -80,12 +80,12 @@
         <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="8"/><circle cx="10" cy="10" r="2"/></svg>
         <span class="mode-btn__label mono">ORBIT</span>
       </button>
-      <button class="mode-btn" data-mode="floating" aria-label="Scatter — floating canvas" aria-pressed="false">
+      <button class="mode-btn" data-mode="floating" aria-label="Scatter — infinite grid" aria-pressed="false">
         <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="3" width="5" height="4" rx="1" transform="rotate(-8 3.5 5)"/><rect x="11" y="1" width="6" height="5" rx="1" transform="rotate(5 14 3.5)"/><rect x="3" y="12" width="5" height="6" rx="1" transform="rotate(6 5.5 15)"/><rect x="13" y="13" width="5" height="4" rx="1" transform="rotate(-4 15.5 15)"/></svg>
         <span class="mode-btn__label mono">SCATTER</span>
       </button>
-      <button class="mode-btn" data-mode="vertical" aria-label="Flow — vertical masonry" aria-pressed="false">
-        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="6" height="8" rx="1"/><rect x="12" y="2" width="6" height="5" rx="1"/><rect x="2" y="13" width="6" height="5" rx="1"/><rect x="12" y="10" width="6" height="8" rx="1"/></svg>
+      <button class="mode-btn" data-mode="vertical" aria-label="Flow — endless strip" aria-pressed="false">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="0.8" y="7" width="4.4" height="6" rx="1" transform="rotate(-8 3 10)"/><rect x="7" y="5.5" width="6" height="9" rx="1"/><rect x="14.8" y="7" width="4.4" height="6" rx="1" transform="rotate(8 17 10)"/></svg>
         <span class="mode-btn__label mono">FLOW</span>
       </button>
     </div>
@@ -101,6 +101,46 @@
     <span class="zoom-hud__val" id="zoomVal">100%</span>
     <button id="zoomIn" aria-label="Zoom in">+</button>
   </div>
+  <!-- FLOW view settings (the strip's curve / split / parallax / ratio props, for the viewer) -->
+  <div class="flow-settings" id="flowSettings">
+    <button class="flow-settings__toggle mono" id="flowSettingsBtn" type="button" aria-expanded="false" aria-controls="flowSettingsPanel" aria-label="View settings" data-hover>
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><line x1="3" y1="6" x2="17" y2="6"/><line x1="3" y1="14" x2="17" y2="14"/><circle cx="8" cy="6" r="2.2" fill="#0c0c0a"/><circle cx="13" cy="14" r="2.2" fill="#0c0c0a"/></svg>
+      <span>VIEW SETTINGS</span>
+    </button>
+    <div class="flow-settings__panel" id="flowSettingsPanel" role="dialog" aria-label="Flow view settings" hidden>
+      <div class="fs-row">
+        <label for="fsCurve">Bend at speed</label><output id="fsCurveVal" for="fsCurve">1.0</output>
+        <input type="range" id="fsCurve" min="0" max="2" step="0.1" value="1" aria-describedby="fsCurveHint" />
+        <small id="fsCurveHint">How far the strip swells when it moves fast. 0 keeps it flat.</small>
+      </div>
+      <div class="fs-row">
+        <label for="fsSplit">Colour split</label><output id="fsSplitVal" for="fsSplit">1.0</output>
+        <input type="range" id="fsSplit" min="0" max="2" step="0.1" value="1" aria-describedby="fsSplitHint" />
+        <small id="fsSplitHint">How far photos split into colour at speed. 0 for none.</small>
+      </div>
+      <div class="fs-row">
+        <label for="fsParallax">Photo drift</label><output id="fsParallaxVal" for="fsParallax">1.0</output>
+        <input type="range" id="fsParallax" min="0" max="2" step="0.1" value="1" aria-describedby="fsParallaxHint" />
+        <small id="fsParallaxHint">How far photos slide inside their frames as they cross. 0 for none.</small>
+      </div>
+      <div class="fs-row">
+        <label for="fsSize">Photo size</label><output id="fsSizeVal" for="fsSize">100%</output>
+        <input type="range" id="fsSize" min="0.8" max="1.35" step="0.05" value="1" />
+      </div>
+      <fieldset class="fs-row fs-shape">
+        <legend>Frame</legend>
+        <label><input type="radio" name="fsRatio" value="0.8" /><span>4:5</span></label>
+        <label><input type="radio" name="fsRatio" value="1" checked /><span>1:1</span></label>
+        <label><input type="radio" name="fsRatio" value="1.5" /><span>3:2</span></label>
+      </fieldset>
+      <label class="fs-switch">
+        <input type="checkbox" id="fsMotion" role="switch" />
+        <span class="fs-switch__track" aria-hidden="true"></span>
+        <span class="fs-switch__text">Reduce motion<small id="fsMotionHint">No bend, split, drift or throw.</small></span>
+      </label>
+      <button class="fs-reset mono" id="fsReset" type="button" data-hover>RESET</button>
+    </div>
+  </div>
   <div class="orbit-caption" id="orbitCaption" aria-hidden="true">
     <div class="orbit-caption__title" id="orbitCaptionTitle"></div>
     <div class="orbit-caption__meta mono" id="orbitCaptionMeta"></div>
@@ -115,36 +155,46 @@
     </section>
   </main>
 
-  <!-- Fullscreen viewer (namespaced .xlb — never collides with the homepage lightbox) -->
+  <!-- Fullscreen viewer (namespaced .xlb — never collides with the homepage lightbox).
+       Layout: a 72px top band (counter, close), the photo at its full size, and a 138px
+       bottom band holding the liquid-glass thumbnail strip, so the strip never covers it. -->
   <div class="xlb" id="xlb" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Photo viewer">
     <div class="xlb__bg" id="xlbBg"></div>
+    <div class="xlb__ambient" id="xlbAmbient" aria-hidden="true"><img alt="" /><img alt="" /></div>
     <div class="xlb__content">
       <div class="xlb__header">
         <div class="xlb__meta">
+          <div class="xlb__counter mono" id="xlbCounter"></div>
           <div class="xlb__title" id="xlbTitle"></div>
           <div class="xlb__info mono" id="xlbInfo"></div>
         </div>
-        <button class="xlb__close mono" id="xlbClose" data-hover>
-          CLOSE
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="1" y1="1" x2="13" y2="13"/><line x1="13" y1="1" x2="1" y2="13"/></svg>
+        <button class="xlb__close lg mono" id="xlbClose" data-hover aria-label="Close viewer">
+          <span>CLOSE</span>
+          <svg width="12" height="12" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><line x1="1" y1="1" x2="13" y2="13"/><line x1="13" y1="1" x2="1" y2="13"/></svg>
         </button>
       </div>
       <div class="xlb__stage" id="xlbStage">
         <img src="" id="xlbImg" alt="" />
       </div>
-      <button class="xlb__arrow xlb__arrow--prev" id="xlbPrev" aria-label="Previous photo">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15 18l-6-6 6-6"/></svg>
+      <button class="xlb__arrow xlb__arrow--prev lg" id="xlbPrev" aria-label="Previous photo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
       </button>
-      <button class="xlb__arrow xlb__arrow--next" id="xlbNext" aria-label="Next photo">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 18l6-6-6-6"/></svg>
+      <button class="xlb__arrow xlb__arrow--next lg" id="xlbNext" aria-label="Next photo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
       </button>
-      <div class="xlb__counter mono" id="xlbCounter"></div>
+      <div class="xlb__strip lg" id="xlbStrip" data-lenis-prevent>
+        <div class="xlb__track" id="xlbTrack" role="group" aria-label="All photographs">
+          <span class="xlb__lens" id="xlbLens" aria-hidden="true"></span>
+        </div>
+      </div>
     </div>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
-  <script src="/archive/js/archive.js?v=3"></script>
+  <script src="/archive/js/arc-gallery.js?v=2"></script>
+  <script src="/archive/js/phantom-gallery.js?v=3"></script>
+  <script src="/archive/js/archive.js?v=10"></script>
 </body>
 </html>

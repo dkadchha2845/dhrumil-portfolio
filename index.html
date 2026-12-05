@@ -30,7 +30,7 @@
   <link href="https://api.fontshare.com/v2/css?f[]=gambarino@400&display=swap" rel="stylesheet" />
   <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400&display=swap" rel="stylesheet" />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=7" />
+  <link rel="stylesheet" href="css/style.css?v=16" />
 </head>
 <body>
 
@@ -206,10 +206,32 @@
         <h2 class="section-title"><span class="split" data-split>WORK</span></h2>
       </div>
 
+      <!-- Liquid-glass carousel (js/glass-carousel.js). The cards below stay as the
+           no-WebGL fallback and as the source of each project's copy. -->
+      <div class="glass" id="workGlass" hidden>
+        <div class="glass__stage" id="glassStage" tabindex="0" role="region" aria-roledescription="carousel"
+             aria-label="Selected work. Left and right arrows browse, Enter focuses and opens a project, Escape steps back."></div>
+        <p class="glass__title" id="glassTitle" aria-hidden="true"></p>
+        <p class="glass__count mono" id="glassCount" aria-hidden="true"></p>
+        <div class="glass__info" id="glassInfo" aria-hidden="true">
+          <p class="glass__desc" id="glassDesc"></p>
+          <div class="glass__row">
+            <div class="glass__tags" id="glassTags"></div>
+            <button class="glass__open" id="glassOpen" type="button" tabindex="-1" data-hover>
+              <span>Open case study</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </button>
+          </div>
+        </div>
+        <button class="glass__close mono" id="glassClose" type="button" tabindex="-1" data-hover aria-label="Back to all projects">Close</button>
+        <p class="glass__hint mono" aria-hidden="true">Drag or click a project</p>
+        <p class="sr-only" id="glassLive" aria-live="polite"></p>
+      </div>
+
       <div class="work__pin" id="workPin">
         <div class="work__track" id="workTrack">
           <article class="work-card" data-project="blends-website" data-hover-label="OPEN" tabindex="0" role="button" aria-label="Open case study: Blends">
-            <div class="work-card__img"><img src="images/work/blends-website.jpg?v=2" alt="Blends landing page drawn as a spec sheet: hero, event cards and campus clubs" width="1080" height="1320" loading="eager" decoding="async"/></div>
+            <div class="work-card__img"><img src="images/work/blends-website.jpg?v=4" alt="Blends landing page drawn as a spec sheet: hero, event cards and campus clubs" width="1080" height="1320" loading="eager" decoding="async"/></div>
             <div class="work-card__info">
               <span class="mono work-card__num">001</span>
               <h3>Blends</h3>
@@ -218,7 +240,7 @@
             </div>
           </article>
           <article class="work-card" data-project="traffic-ai" data-hover-label="OPEN" tabindex="0" role="button" aria-label="Open case study: Traffic AI">
-            <div class="work-card__img"><img src="images/work/traffic-ai.jpg?v=2" alt="Traffic AI command map of Bengaluru with congestion, an emergency corridor and a 24-hour forecast" width="1080" height="1320" loading="lazy" decoding="async"/></div>
+            <div class="work-card__img"><img src="images/work/traffic-ai.jpg?v=4" alt="Traffic AI command map of Bengaluru with congestion, an emergency corridor and a 24-hour forecast" width="1080" height="1320" loading="lazy" decoding="async"/></div>
             <div class="work-card__info">
               <span class="mono work-card__num">002</span>
               <h3>Traffic AI</h3>
@@ -227,7 +249,7 @@
             </div>
           </article>
           <article class="work-card" data-project="meteor-madness" data-hover-label="OPEN" tabindex="0" role="button" aria-label="Open case study: Meteor Madness">
-            <div class="work-card__img"><img src="images/work/meteor-madness.jpg?v=2" alt="Meteor Madness impact model: asteroid trajectory to Earth with crater and energy readouts" width="1080" height="1320" loading="lazy" decoding="async"/></div>
+            <div class="work-card__img"><img src="images/work/meteor-madness.jpg?v=4" alt="Meteor Madness impact model: asteroid trajectory to Earth with crater and energy readouts" width="1080" height="1320" loading="lazy" decoding="async"/></div>
             <div class="work-card__info">
               <span class="mono work-card__num">003</span>
               <h3>Meteor Madness</h3>
@@ -236,7 +258,7 @@
             </div>
           </article>
           <article class="work-card" data-project="blends-app" data-hover-label="OPEN" tabindex="0" role="button" aria-label="Open case study: Blends App">
-            <div class="work-card__img"><img src="images/work/blends-app.jpg?v=2" alt="Blends App flow from the Explore screen to a ticket in My Tickets" width="1080" height="1320" loading="lazy" decoding="async"/></div>
+            <div class="work-card__img"><img src="images/work/blends-app.jpg?v=4" alt="Blends App flow from the Explore screen to a ticket in My Tickets" width="1080" height="1320" loading="lazy" decoding="async"/></div>
             <div class="work-card__info">
               <span class="mono work-card__num">004</span>
               <h3>Blends App</h3>
@@ -280,9 +302,36 @@
 
       
       <div class="archive-cta">
-        <a href="/archive" class="archive-cta__btn" data-hover>
-          <span>ENTER EXHIBITION</span>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        <a href="/archive" class="ex-card" id="exCard" data-hover aria-label="Enter the photography exhibition: 60 frames, three ways to view">
+          <span class="ex-card__text">
+            <span class="ex-card__kicker mono">The full archive</span>
+            <span class="ex-card__title">Enter the <span class="ex-card__accent">exhibition</span></span>
+            <span class="ex-card__meta mono"><span>60 frames</span><i aria-hidden="true"></i><span>Orbit · Scatter · Flow</span></span>
+            <span class="ex-card__cta" aria-hidden="true">
+              <span class="mono">Enter</span>
+              <span class="ex-card__arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+            </span>
+          </span>
+          <span class="ex-card__strip" aria-hidden="true">
+            <span class="ex-card__reel">
+              <img src="images/archive/thumb/p001.jpg" alt="" loading="lazy" decoding="async" />
+              <img src="images/archive/thumb/p014.jpg" alt="" loading="lazy" decoding="async" />
+              <img src="images/archive/thumb/p027.jpg" alt="" loading="lazy" decoding="async" />
+              <img src="images/archive/thumb/p033.jpg" alt="" loading="lazy" decoding="async" />
+              <img src="images/archive/thumb/p047.jpg" alt="" loading="lazy" decoding="async" />
+              <img src="images/archive/thumb/p008.jpg" alt="" loading="lazy" decoding="async" />
+              <img src="images/archive/thumb/p021.jpg" alt="" loading="lazy" decoding="async" />
+              <img src="images/archive/thumb/p039.jpg" alt="" loading="lazy" decoding="async" />
+              <img src="images/archive/thumb/p001.jpg" alt="" loading="lazy" decoding="async" />
+              <img src="images/archive/thumb/p014.jpg" alt="" loading="lazy" decoding="async" />
+              <img src="images/archive/thumb/p027.jpg" alt="" loading="lazy" decoding="async" />
+              <img src="images/archive/thumb/p033.jpg" alt="" loading="lazy" decoding="async" />
+              <img src="images/archive/thumb/p047.jpg" alt="" loading="lazy" decoding="async" />
+              <img src="images/archive/thumb/p008.jpg" alt="" loading="lazy" decoding="async" />
+              <img src="images/archive/thumb/p021.jpg" alt="" loading="lazy" decoding="async" />
+              <img src="images/archive/thumb/p039.jpg" alt="" loading="lazy" decoding="async" />
+            </span>
+          </span>
         </a>
       </div>
   
@@ -369,10 +418,17 @@
     </div>
   </div>
 
+  <!-- Floating way in: appears once you reach the archive and stays to the end of the page -->
+  <a href="/archive" class="ex-pill" id="exPill" data-hover aria-label="Enter the photography exhibition" tabindex="-1" aria-hidden="true">
+    <span class="ex-pill__thumb" aria-hidden="true"><img src="images/archive/thumb/p001.jpg" alt="" /></span>
+    <span class="ex-pill__label mono">ENTER EXHIBITION</span>
+    <span class="ex-pill__arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+  </a>
+
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
   <script type="importmap">{ "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js" } }</script>
-  <script type="module" src="js/main.js?v=4"></script>
+  <script type="module" src="js/main.js?v=12"></script>
 </body>
 </html>

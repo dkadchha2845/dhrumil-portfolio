@@ -5,6 +5,7 @@
    draggable film-reel archive + lightbox.
    ============================================================ */
 import * as THREE from "three";
+import { createGlassCarousel, webglAvailable } from "./glass-carousel.js?v=4";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -538,11 +539,133 @@ function buildScrollReveals() {
 }
 
 /* ------------------------------------------------------------
+   Work: liquid-glass carousel. Project copy is read from the
+   fallback cards, so there is one source of truth. Click a side
+   panel to centre it, click the centre panel to focus it, then
+   click it again (or the button) to open the case study.
+------------------------------------------------------------ */
+(function initWorkGlass() {
+  const section = document.getElementById("work");
+  const wrap = document.getElementById("workGlass");
+  const stage = document.getElementById("glassStage");
+  if (!section || !wrap || !stage || !window.gsap || !webglAvailable()) return;
+  const cards = [...document.querySelectorAll("#workTrack .work-card[data-project]")];
+  if (!cards.length) return;
+  const data = cards.map((c) => {
+    const img = c.querySelector("img");
+    return {
+      card: c,
+      title: c.querySelector("h3")?.textContent.trim() || "",
+      desc: c.querySelector(".work-card__info p")?.textContent.trim() || "",
+      tags: [...c.querySelectorAll(".work-card__tags span")].map((t) => t.textContent.trim()),
+      src: img.getAttribute("src"),
+      aspect: (+img.getAttribute("width") || 1080) / (+img.getAttribute("height") || 1320),
+    };
+  });
+
+  const $ = (id) => document.getElementById(id);
+  const title = $("glassTitle"), count = $("glassCount"), live = $("glassLive");
+  const info = $("glassInfo"), desc = $("glassDesc"), tags = $("glassTags");
+  const openBtn = $("glassOpen"), closeBtn = $("glassClose");
+  const cursor = $("cursor"), cursorLabel = $("cursorLabel");
+  const pad = (n) => String(n).padStart(2, "0");
+  const total = pad(data.length);
+  let active = 0, ready = false;
+
+  section.classList.add("has-glass");
+  wrap.hidden = false;
+
+  const showTitle = (i, animate) => {
+    title.textContent = data[i].title;
+    count.innerHTML = `<b>${pad(i + 1)}</b> / ${total}`;
+    if (animate && ready && !REDUCED) gsap.fromTo(title, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out", overwrite: true });
+  };
+  const announce = (i, focused) => {
+    live.textContent = `${data[i].title}, ${pad(i + 1)} of ${total}${focused ? ". Focused. Press Enter to open the case study." : ""}`;
+  };
+  const openCase = (i) => data[i] && data[i].card.click();
+
+  const engine = createGlassCarousel(stage, {
+    items: data.map((d) => ({ src: d.src, title: d.title, aspect: d.aspect })),
+    panelHeight: 540,
+    gap: 14,
+    background: "#0c0c0a",
+    ringColor: "#ff4d00",
+    // the original lens was tuned on white; on this dark page its white glow reads as fog
+    lens: { whiteGlow: 0.02, blueRing: 1.4, rimLine: 0.7 },
+    autoplay: 110,
+    reduced: REDUCED,
+    entry: true,
+    onActiveChange(i) { active = i; showTitle(i, true); announce(i, false); },
+    onEntryDone(done) {
+      if (!done) return;
+      ready = true;
+      wrap.classList.add("is-ready");
+      gsap.fromTo(title, { opacity: 0 }, { opacity: 1, duration: REDUCED ? 0 : 1.2, ease: "power2.out" });
+    },
+    onFocusChange(open, i) {
+      wrap.classList.toggle("is-focused", open);
+      info.setAttribute("aria-hidden", open ? "false" : "true");
+      openBtn.tabIndex = open ? 0 : -1;
+      closeBtn.tabIndex = open ? 0 : -1;
+      if (open) {
+        desc.textContent = data[i].desc;
+        tags.innerHTML = data[i].tags.slice(0, 3).map((t) => `<span>${t}</span>`).join("");
+      }
+      announce(i, open);
+      if (!open && wrap.contains(document.activeElement) && document.activeElement !== stage) stage.focus({ preventScroll: true });
+    },
+    onHover(state) {
+      if (!cursor || !cursorLabel) return;
+      if (state) { cursorLabel.textContent = state === "open" ? "OPEN" : "VIEW"; cursor.classList.add("is-label"); }
+      else cursor.classList.remove("is-label");
+    },
+    onOpen: openCase,
+  });
+  if (!engine) { section.classList.remove("has-glass"); wrap.hidden = true; return; }
+  window.__glass = engine;
+  showTitle(0, false);
+
+  openBtn.addEventListener("click", () => openCase(engine.focusedIndex()));
+  closeBtn.addEventListener("click", () => engine.closeFocus());
+  stage.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowRight") { e.preventDefault(); engine.next(); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); engine.previous(); }
+    else if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      if (engine.isFocused()) openCase(engine.focusedIndex()); else engine.openFocus();
+    } else if (e.key === "Escape" && engine.isFocused()) { e.preventDefault(); engine.closeFocus(); }
+  });
+  wrap.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && engine.isFocused() && e.target !== stage) { e.preventDefault(); engine.closeFocus(); }
+  });
+  // keyboard users get a still row; a mouse click on the canvas does not pause the drift
+  stage.addEventListener("focus", () => { if (stage.matches(":focus-visible")) engine.hold(true); });
+  stage.addEventListener("blur", () => engine.hold(false));
+
+  // Play the entry once the row is on screen; step out of focus when it scrolls away.
+  // Rect checks on scroll as well as an observer: observers are throttled in background panes.
+  let played = false;
+  const check = () => {
+    const r = stage.getBoundingClientRect();
+    const vh = window.innerHeight;
+    const shown = Math.min(r.bottom, vh) - Math.max(r.top, 0);
+    if (!played && shown > r.height * 0.35) { played = true; engine.playEntry(); }
+    if (engine.isFocused() && (r.bottom < 0 || r.top > vh)) engine.closeFocus();
+  };
+  window.addEventListener("scroll", check, { passive: true });
+  if (lenis) lenis.on("scroll", check);
+  new IntersectionObserver(check, { threshold: [0, 0.35, 0.7] }).observe(stage);
+  check();
+})();
+
+/* ------------------------------------------------------------
    Work — pinned horizontal scroll (desktop) / swipe (mobile)
 ------------------------------------------------------------ */
 const mm = gsap.matchMedia();
 mm.add("(min-width: 901px)", () => {
   if (REDUCED) return;
+  if (document.getElementById("work")?.classList.contains("has-glass")) return;
   const track = document.getElementById("workTrack");
   const pin = document.getElementById("workPin");
   if (!track || !pin) return;
@@ -884,7 +1007,7 @@ mm.add("(max-width: 900px)", () => {
 const PROJECTS = {
   "blends-website": {
     title: "Blends", kind: "Website — Campus Event Ecosystem", eyebrow: "Selected Work / 001", badge: null,
-    image: "images/work/blends-website-wide.jpg?v=2",
+    image: "images/work/blends-website-wide.jpg?v=4",
     lead: "A comprehensive college event platform that connects students with exclusive experiences, clubs and communities — <span class='serif'>all in one place.</span>",
     stats: [["20+", "Colleges"], ["50+", "Partners"], ["10k+", "Students"], ["Web · App", "Ecosystem"]],
     caps: [
@@ -897,7 +1020,7 @@ const PROJECTS = {
   },
   "traffic-ai": {
     title: "Traffic AI", kind: "Neural Traffic Command", eyebrow: "Selected Work / 002", badge: null,
-    image: "images/work/traffic-ai-wide.jpg?v=2",
+    image: "images/work/traffic-ai-wide.jpg?v=4",
     lead: "An AI-powered traffic platform that predicts, monitors and optimizes urban mobility in real time. <span class='serif'>Built for Bangalore, designed for the future.</span>",
     stats: [["3.2M+", "Vehicles Tracked"], ["−24%", "Avg Wait Time"], ["132", "Interventions"], ["98.6%", "System Uptime"]],
     caps: [
@@ -910,7 +1033,7 @@ const PROJECTS = {
   },
   "meteor-madness": {
     title: "Meteor Madness", kind: "Asteroid Impact Simulator", eyebrow: "NASA Space Apps 2025", badge: "Global Nominee",
-    image: "images/work/meteor-madness-wide.jpg?v=2",
+    image: "images/work/meteor-madness-wide.jpg?v=4",
     lead: "A NASA-powered asteroid impact simulator built for the Space Apps Challenge 2025 — real-time NEO tracking and impact prediction from <span class='serif'>real NASA data.</span>",
     stats: [["2025", "Space Apps"], ["Global", "Nominee"], ["Real", "NASA Data"], ["3D", "Orbital Sim"]],
     caps: [
@@ -923,7 +1046,7 @@ const PROJECTS = {
   },
   "blends-app": {
     title: "Blends App", kind: "Prototype — The Ultimate Campus Experience", eyebrow: "Selected Work / 004", badge: null,
-    image: "images/work/blends-app-wide.jpg?v=2",
+    image: "images/work/blends-app-wide.jpg?v=4",
     lead: "A unified app for students to discover events, join clubs, access perks and manage digital passes — <span class='serif'>prototyped screen by screen.</span>",
     stats: [["Discover", "Events"], ["Join", "Clubs"], ["Access", "Perks"], ["Manage", "Passes"]],
     caps: [
@@ -1163,6 +1286,74 @@ if (!TOUCH) {
 })();
 
 /* ------------------------------------------------------------
+   Floating "Enter exhibition" pill. People scroll fast past the
+   pinned contact sheet and the card under it, so once you reach the
+   archive a small pill rises at the bottom and stays — through the
+   contact footer — except while the card itself is on screen (no
+   double button). Its thumbnail quietly flicks through the archive.
+------------------------------------------------------------ */
+(function initExhibitionPill() {
+  const pill = document.getElementById("exPill");
+  const card = document.getElementById("exCard");
+  const archive = document.getElementById("archive");
+  if (!pill || !archive) return;
+
+  let reached = false;
+  let cardInView = false;
+  let shown = false;
+  // the thumbnail: a new frame wipes up over the last every couple of seconds while the pill is up
+  const frames = ["p001", "p014", "p027", "p005", "p033", "p041", "p019", "p052"].map((f) => `images/archive/thumb/${f}.jpg`);
+  const thumb = pill.querySelector(".ex-pill__thumb");
+  let at = 0;
+  let flickTimer = 0;
+  const apply = () => {
+    const on = reached && !cardInView;
+    if (on === shown) return;
+    shown = on;
+    pill.classList.toggle("is-shown", on);
+    pill.setAttribute("aria-hidden", on ? "false" : "true");
+    pill.tabIndex = on ? 0 : -1;
+    if (on) flick(); else clearTimeout(flickTimer);
+  };
+
+  // "reached" = the archive heading has scrolled up past the middle of the screen; stays true below it
+  const check = () => {
+    const vh = window.innerHeight;
+    const r = archive.getBoundingClientRect();
+    reached = r.top < vh * 0.5;
+    if (card) {
+      const c = card.getBoundingClientRect();
+      cardInView = c.height > 0 && c.top < vh * 0.88 && c.bottom > vh * 0.12;
+    }
+    apply();
+  };
+  window.addEventListener("scroll", check, { passive: true });
+  window.addEventListener("resize", check);
+  check();
+
+  if (lenis) lenis.on("scroll", check);
+
+  function flick() {
+    clearTimeout(flickTimer);
+    if (REDUCED || !shown) return;
+    flickTimer = setTimeout(() => {
+      if (!shown || document.hidden) { flick(); return; }
+      at = (at + 1) % frames.length;
+      const img = new Image();
+      img.alt = "";
+      img.src = frames[at];
+      const show = () => {
+        thumb.appendChild(img);
+        gsap.fromTo(img, { clipPath: "inset(100% 0% 0% 0%)", scale: 1.25 }, { clipPath: "inset(0% 0% 0% 0%)", scale: 1, duration: 0.7, ease: "expo.out" });
+        while (thumb.children.length > 2) thumb.firstElementChild.remove();
+        flick();
+      };
+      if (img.decode) img.decode().then(show, flick); else img.onload = show;
+    }, 2200);
+  }
+})();
+
+/* ------------------------------------------------------------
    Exhibition wipe — premium transition into /archive.
    Panels close over the page, then we navigate; the archive's
    entrance opens them again on the other side.
@@ -1177,36 +1368,68 @@ if (!TOUCH) {
   prefetch.href = "/archive/";
   document.head.appendChild(prefetch);
 
+  /* The hand-off: a photo frame grows out of whatever was clicked (the CTA,
+     the floating pill) and settles dead centre at exactly the size and spot
+     the archive's loader starts from, while the page goes dark behind it.
+     The archive page then picks the same frame up and keeps going. */
+  const FIRST = "/images/archive/thumb/p001.jpg";
+  const warm = new Image();
+  warm.src = FIRST;
+
   let wipe = null;
   function buildWipe() {
     wipe = document.createElement("div");
-    wipe.className = "wipe";
+    wipe.className = "exwipe";
     wipe.setAttribute("aria-hidden", "true");
     wipe.innerHTML =
-      '<div class="wipe__panel wipe__panel--top"></div>' +
-      '<div class="wipe__panel wipe__panel--bottom"></div>' +
-      '<div class="wipe__label">EXHIBITION</div>';
+      '<div class="exwipe__bg"></div>' +
+      '<div class="exwipe__frame"><img src="' + FIRST + '" alt=""/></div>' +
+      '<div class="exwipe__row mono"><span>EXHIBITION</span><span>A·01</span></div>';
     document.body.appendChild(wipe);
   }
+  // same formula as the archive's --ent-h / --ent-w
+  const frameSize = () => {
+    const h = Math.min(window.innerHeight * (window.innerWidth <= 768 ? 0.48 : 0.44), window.innerWidth <= 768 ? 380 : 400);
+    return { w: h * 0.8, h };
+  };
 
   links.forEach((a) => {
     a.addEventListener("click", (e) => {
       e.preventDefault();
-      const go = () => (window.location.href = a.getAttribute("href"));
+      let gone = false;
+      const go = () => { if (gone) return; gone = true; window.location.href = a.getAttribute("href"); };
       try { sessionStorage.setItem("dk-wipe", "archive"); } catch (err) {}
       if (REDUCED) { go(); return; }
       if (!wipe) buildWipe();
       wipe.classList.add("is-active");
       if (lenis) lenis.stop();
+
+      const r = a.getBoundingClientRect();
+      const f = frameSize();
+      const frame = wipe.querySelector(".exwipe__frame");
+      const row = wipe.querySelector(".exwipe__row");
+      gsap.set(frame, { left: r.left + r.width / 2, top: r.top + r.height / 2, width: r.width, height: r.height, borderRadius: Math.min(r.height / 2, 60), xPercent: -50, yPercent: -50 });
+      gsap.set(frame.querySelector("img"), { scale: 1.35, opacity: 0 });
+      gsap.set(row, { width: f.w, top: window.innerHeight / 2 - f.h / 2 - 26, opacity: 0, y: 6 });
       gsap.timeline()
-        .to(wipe.querySelector(".wipe__panel--top"), { y: "0%", duration: 0.65, ease: "power4.inOut" }, 0)
-        .to(wipe.querySelector(".wipe__panel--bottom"), { y: "0%", duration: 0.65, ease: "power4.inOut" }, 0)
-        .to(wipe.querySelector(".wipe__label"), { opacity: 1, duration: 0.3 }, 0.3)
-        .call(go, null, 0.8);
+        .to(wipe.querySelector(".exwipe__bg"), { opacity: 1, duration: 0.55, ease: "power2.inOut" }, 0)
+        .to(frame, { left: window.innerWidth / 2, top: window.innerHeight / 2, width: f.w, height: f.h, borderRadius: 2, duration: 0.85, ease: "expo.inOut" }, 0)
+        .to(frame.querySelector("img"), { scale: 1, opacity: 1, duration: 0.85, ease: "expo.inOut" }, 0.05)
+        .to(row, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 0.6)
+        .call(go, null, 1.0);
       /* Navigation must survive a throttled rAF — same wall-clock rule
          as every other overlay on this site. */
-      setTimeout(go, 1400);
+      setTimeout(go, 1500);
     });
+  });
+
+  // back/forward cache: never come back to a page still covered by the hand-off
+  window.addEventListener("pageshow", (ev) => {
+    if (ev.persisted && wipe) {
+      wipe.classList.remove("is-active");
+      gsap.set(wipe.querySelectorAll(".exwipe__bg, .exwipe__row"), { opacity: 0 });
+      if (lenis) lenis.start();
+    }
   });
 })();
 
